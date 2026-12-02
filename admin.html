@@ -87,17 +87,19 @@
         </div>
       </div>
 
-      <!-- Tambah Berita + Link Gambar + Moderasi Komentar -->
+      <!-- Tambah Berita + Multi Upload Gambar + Moderasi Komentar -->
       <div class="admin-panel">
-        <h3>Tambah Berita &amp; Gambar</h3>
+        <h3>Tambah Berita &amp; Upload Gambar (Bisa Lebih dari 1 Foto)</h3>
         <form id="form-berita">
           <div class="form-group">
             <label for="berita-judul">Judul Pengumuman / Kegiatan</label>
             <input type="text" id="berita-judul" placeholder="Judul Pengumuman / Kegiatan" required>
           </div>
           <div class="form-group">
-            <label for="berita-gambar-url">Link / URL Gambar Berita (Opsional)</label>
-            <input type="url" id="berita-gambar-url" placeholder="https://contoh.com/foto-kegiatan.jpg">
+            <label for="berita-gambar-file">Pilih 1 atau Beberapa Foto sekaligus (Maks. 4 foto, otomatis dikompres)</label>
+            <input type="file" id="berita-gambar-file" accept="image/jpeg,image/jpg,image/png,image/webp" multiple>
+            <small id="status-kompres-gambar" class="status-feedback"></small>
+            <div id="preview-gambar-berita-list" class="admin-preview-grid"></div>
           </div>
           <div class="form-group">
             <label for="berita-isi">Isi Berita / Pengumuman</label>

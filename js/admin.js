@@ -18,6 +18,9 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
+const MAX_FOTO_BERITA = 4;
+const MAX_TOTAL_CHARS_BASE64 = 780000; // aman di bawah batas 1 MB dokumen Firestore
+
 function escapeHTML(str = "") {
   return String(str)
     .replaceAll("&", "&amp;")
@@ -26,9 +29,15 @@ function escapeHTML(str = "") {
     .replaceAll('"', "&quot;");
 }
 
-function sanitizeImageUrl(url = "") {
-  const trimmed = String(url).trim();
+function sanitizeImageSrc(src = "") {
+  const trimmed = String(src).trim();
   if (!trimmed) return "";
+
+  if (trimmed.startsWith("data:image/")) {
+    const match = trimmed.match(/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/);
+    return match ? trimmed : "";
+  }
+
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === "https:" || parsed.protocol === "http:") {
@@ -38,6 +47,70 @@ function sanitizeImageUrl(url = "") {
     return "";
   }
   return "";
+}
+
+function ekstrakGambarBerita(berita = {}) {
+  const list = [];
+  if (Array.isArray(berita.gambarUrls)) {
+    for (const item of berita.gambarUrls) {
+      const safe = sanitizeImageSrc(item);
+      if (safe) list.push(safe);
+    }
+  }
+  if (list.length === 0 && berita.gambarUrl) {
+    const safeSingle = sanitizeImageSrc(berita.gambarUrl);
+    if (safeSingle) list.push(safeSingle);
+  }
+  return list;
+}
+
+// Kompres file gambar di browser menjadi JPEG Base64
+function kompresSatuGambarKeBase64(file, maxWidth = 640, quality = 0.65) {
+  return new Promise((resolve, reject) => {
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(file.type)) {
+      reject(new Error(`"${file.name}" bukan format JPG, PNG, atau WebP.`));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        let targetWidth = img.width;
+        let targetHeight = img.height;
+
+        if (targetWidth > maxWidth) {
+          targetHeight = Math.round((targetHeight * maxWidth) / targetWidth);
+          targetWidth = maxWidth;
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+        let currentQuality = quality;
+        let dataUrl = canvas.toDataURL("image/jpeg", currentQuality);
+        while (dataUrl.length > 260000 && currentQuality > 0.3) {
+          currentQuality -= 0.1;
+          dataUrl = canvas.toDataURL("image/jpeg", currentQuality);
+        }
+
+        if (dataUrl.length > 360000) {
+          reject(new Error(`Ukuran "${file.name}" masih terlalu besar. Pilih foto beresolusi lebih kecil.`));
+          return;
+        }
+
+        resolve(dataUrl);
+      };
+      img.onerror = () => reject(new Error(`Gagal membaca "${file.name}".`));
+      img.src = event.target.result;
+    };
+    reader.onerror = () => reject(new Error(`Gagal memuat "${file.name}" dari perangkat.`));
+    reader.readAsDataURL(file);
+  });
 }
 
 // Login & Logout Admin
@@ -73,17 +146,92 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
-// Tambah Berita + Link Gambar
+// Pratinjau & Kompres Multi-Foto Berita
+let daftarGambarBeritaBase64 = [];
+const inputFileBerita = document.getElementById("berita-gambar-file");
+const statusKompresEl = document.getElementById("status-kompres-gambar");
+const previewListEl = document.getElementById("preview-gambar-berita-list");
+
+function renderPreviewAdmin() {
+  if (!previewListEl) return;
+  previewListEl.innerHTML = "";
+
+  daftarGambarBeritaBase64.forEach((src, idx) => {
+    const wrap = document.createElement("div");
+    wrap.className = "admin-preview-item";
+    wrap.innerHTML = `
+      <img src="${src}" alt="Pratinjau foto ${idx + 1}" class="admin-thumb-kecil">
+      <button type="button" class="btn-danger btn-sm-hapus" data-hapus-preview="${idx}">&times;</button>
+    `;
+    wrap.querySelector("[data-hapus-preview]").addEventListener("click", () => {
+      daftarGambarBeritaBase64.splice(idx, 1);
+      renderPreviewAdmin();
+      perbaruiStatusKompres();
+    });
+    previewListEl.appendChild(wrap);
+  });
+}
+
+function perbaruiStatusKompres() {
+  if (!statusKompresEl) return;
+  if (daftarGambarBeritaBase64.length === 0) {
+    statusKompresEl.textContent = "";
+    return;
+  }
+  const totalChars = daftarGambarBeritaBase64.reduce((acc, s) => acc + s.length, 0);
+  const totalKB = Math.round((totalChars * 3) / 4 / 1024);
+  statusKompresEl.textContent = `${daftarGambarBeritaBase64.length} foto siap (total ~${totalKB} KB, otomatis terkompres).`;
+}
+
+inputFileBerita?.addEventListener("change", async () => {
+  const files = Array.from(inputFileBerita.files || []);
+  daftarGambarBeritaBase64 = [];
+  renderPreviewAdmin();
+  statusKompresEl.textContent = "";
+
+  if (files.length === 0) return;
+
+  if (files.length > MAX_FOTO_BERITA) {
+    inputFileBerita.value = "";
+    statusKompresEl.textContent = `Maksimal ${MAX_FOTO_BERITA} foto dalam satu berita.`;
+    return;
+  }
+
+  statusKompresEl.textContent = `Mengompres ${files.length} foto...`;
+  try {
+    const hasil = [];
+    for (const file of files) {
+      const b64 = await kompresSatuGambarKeBase64(file);
+      hasil.push(b64);
+    }
+
+    const totalChars = hasil.reduce((acc, s) => acc + s.length, 0);
+    if (totalChars > MAX_TOTAL_CHARS_BASE64) {
+      inputFileBerita.value = "";
+      statusKompresEl.textContent = "Total ukuran gabungan foto melebihi batas aman database. Kurangi jumlah foto atau pilih foto lebih kecil.";
+      return;
+    }
+
+    daftarGambarBeritaBase64 = hasil;
+    renderPreviewAdmin();
+    perbaruiStatusKompres();
+  } catch (err) {
+    inputFileBerita.value = "";
+    daftarGambarBeritaBase64 = [];
+    renderPreviewAdmin();
+    statusKompresEl.textContent = err.message;
+  }
+});
+
+// Tambah Berita + Multi-Foto Base64
 document.getElementById("form-berita").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("btn-submit-berita");
   const judul = document.getElementById("berita-judul").value.trim();
-  const rawUrl = document.getElementById("berita-gambar-url").value.trim();
   const isi = document.getElementById("berita-isi").value.trim();
-  const gambarUrl = sanitizeImageUrl(rawUrl);
 
-  if (rawUrl && !gambarUrl) {
-    alert("Link gambar tidak valid. Gunakan URL yang diawali https:// atau http://");
+  if (inputFileBerita.files?.length && daftarGambarBeritaBase64.length === 0) {
+    alert("Foto belum selesai dikompres atau gagal diproses. Silakan pilih ulang foto.");
     return;
   }
 
@@ -94,11 +242,15 @@ document.getElementById("form-berita").addEventListener("submit", async (e) => {
     await addDoc(collection(db, "berita"), {
       judul,
       isi,
-      gambarUrl,
+      gambarUrls: daftarGambarBeritaBase64,
+      gambarUrl: daftarGambarBeritaBase64[0] || "",
       waktu: serverTimestamp()
     });
     alert("Berita berhasil dipublikasikan!");
     e.target.reset();
+    daftarGambarBeritaBase64 = [];
+    renderPreviewAdmin();
+    statusKompresEl.textContent = "";
   } catch (err) {
     alert("Gagal mempublikasikan berita: " + err.message);
   } finally {
@@ -285,7 +437,11 @@ function muatDataAdmin() {
     snapshot.forEach((docSnap) => {
       const beritaId = docSnap.id;
       const b = docSnap.data();
-      const safeImg = sanitizeImageUrl(b.gambarUrl);
+      const imgs = ekstrakGambarBerita(b);
+
+      const thumbsHtml = imgs.length
+        ? `<div class="admin-preview-grid">${imgs.map((src, i) => `<img src="${escapeHTML(src)}" alt="${escapeHTML(b.judul)} - foto ${i + 1}" class="admin-thumb-kecil">`).join("")}</div>`
+        : "";
 
       const item = document.createElement("div");
       item.className = "admin-berita-item";
@@ -294,7 +450,7 @@ function muatDataAdmin() {
           <div>
             <strong>${escapeHTML(b.judul)}</strong>
             <p>${escapeHTML(b.isi)}</p>
-            ${safeImg ? `<img src="${escapeHTML(safeImg)}" alt="${escapeHTML(b.judul)}" class="admin-thumb-kecil">` : ""}
+            ${thumbsHtml}
           </div>
           <button type="button" class="btn-danger" data-hapus-berita="${escapeHTML(beritaId)}">Hapus Berita</button>
         </div>

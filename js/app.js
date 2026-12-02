@@ -41,6 +41,40 @@ function getSafeImageUrl(url = "") {
   return "";
 }
 
+function ekstrakGambarBerita(berita = {}) {
+  const list = [];
+  if (Array.isArray(berita.gambarUrls)) {
+    for (const item of berita.gambarUrls) {
+      const safe = getSafeImageUrl(item);
+      if (safe) list.push(safe);
+    }
+  }
+  if (list.length === 0 && berita.gambarUrl) {
+    const safeSingle = getSafeImageUrl(berita.gambarUrl);
+    if (safeSingle) list.push(safeSingle);
+  }
+  return list;
+}
+
+function renderGaleriKartuBerita(imgs = [], judul = "") {
+  if (!imgs.length) return "";
+  if (imgs.length === 1) {
+    return `<img src="${escapeHTML(imgs[0])}" alt="${escapeHTML(judul)}" class="berita-thumb" loading="lazy">`;
+  }
+
+  return `
+    <div class="berita-multi-grid count-${Math.min(imgs.length, 4)}">
+      ${imgs.slice(0, 4).map((src, idx) => `
+        <div class="berita-multi-cell">
+          <img src="${escapeHTML(src)}" alt="${escapeHTML(judul)} - foto ${idx + 1}" loading="lazy">
+          ${idx === 3 && imgs.length > 4 ? `<span class="berita-foto-more">+${imgs.length - 4}</span>` : ""}
+        </div>
+      `).join("")}
+      <span class="berita-foto-badge">${imgs.length} foto</span>
+    </div>
+  `;
+}
+
 function formatTanggal(timestamp) {
   if (!timestamp) return "Baru saja";
   const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
@@ -136,7 +170,7 @@ document.getElementById("btn-cek-hafalan")?.addEventListener("click", async () =
   }
 });
 
-// Berita + Popup + Komentar Realtime
+// Berita + Multi-Foto + Popup + Komentar Realtime
 let beritaCache = [];
 let aktifBeritaId = null;
 let unsubKomentarAktif = null;
@@ -145,6 +179,7 @@ const modalEl = document.getElementById("berita-modal");
 const modalJudul = document.getElementById("modal-berita-judul");
 const modalWaktu = document.getElementById("modal-berita-waktu");
 const modalGambar = document.getElementById("modal-berita-gambar");
+const modalGaleri = document.getElementById("modal-berita-galeri");
 const modalTeks = document.getElementById("modal-berita-teks");
 const daftarKomentarEl = document.getElementById("daftar-komentar-berita");
 const jumlahKomentarEl = document.getElementById("jumlah-komentar");
@@ -192,14 +227,24 @@ function bukaModalBerita(beritaId) {
   modalWaktu.textContent = `Dipublikasikan: ${formatTanggal(berita.waktu)}`;
   modalTeks.textContent = berita.isi || "";
 
-  const safeImg = getSafeImageUrl(berita.gambarUrl);
-  if (safeImg) {
-    modalGambar.src = safeImg;
+  const imgs = ekstrakGambarBerita(berita);
+  modalGambar?.removeAttribute("src");
+  modalGambar?.classList.add("hidden");
+
+  if (modalGaleri) {
+    if (imgs.length > 0) {
+      modalGaleri.innerHTML = imgs.map((src, idx) => `
+        <img src="${escapeHTML(src)}" alt="${escapeHTML(berita.judul || "Berita")} - foto ${idx + 1}" class="modal-gambar-item">
+      `).join("");
+      modalGaleri.classList.remove("hidden");
+    } else {
+      modalGaleri.innerHTML = "";
+      modalGaleri.classList.add("hidden");
+    }
+  } else if (modalGambar && imgs.length > 0) {
+    modalGambar.src = imgs[0];
     modalGambar.alt = berita.judul || "Gambar berita";
     modalGambar.classList.remove("hidden");
-  } else {
-    modalGambar.removeAttribute("src");
-    modalGambar.classList.add("hidden");
   }
 
   modalEl.classList.remove("hidden");
@@ -268,14 +313,14 @@ onSnapshot(qBerita, (snapshot) => {
   snapshot.forEach((docSnap) => {
     const b = { id: docSnap.id, ...docSnap.data() };
     beritaCache.push(b);
-    const safeImg = getSafeImageUrl(b.gambarUrl);
+    const imgs = ekstrakGambarBerita(b);
     html += `
       <article class="card card-berita" data-berita-id="${escapeHTML(b.id)}" tabindex="0" role="button">
-        ${safeImg ? `<img src="${escapeHTML(safeImg)}" alt="${escapeHTML(b.judul || "Berita")}" class="berita-thumb" loading="lazy">` : ""}
+        ${renderGaleriKartuBerita(imgs, b.judul || "Berita")}
         <span class="card-tag">${escapeHTML(formatTanggal(b.waktu))}</span>
         <h3>${escapeHTML(b.judul || "")}</h3>
         <p class="berita-ringkasan">${escapeHTML(b.isi || "")}</p>
-        <span class="berita-baca">Lihat gambar &amp; komentar &rarr;</span>
+        <span class="berita-baca">Lihat semua foto &amp; komentar &rarr;</span>
       </article>
     `;
   });
