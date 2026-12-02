@@ -18,9 +18,6 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-const loginContainer = document.getElementById("login-container");
-const dashboardContainer = document.getElementById("dashboard-container");
-
 function escapeHTML(str = "") {
   return String(str)
     .replaceAll("&", "&amp;")
@@ -29,99 +26,147 @@ function escapeHTML(str = "") {
     .replaceAll('"', "&quot;");
 }
 
-let unsubSantri = null;
-let unsubBerita = null;
-let unsubPsb = null;
-
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    loginContainer.classList.add("hidden");
-    dashboardContainer.classList.remove("hidden");
-    muatDataDashboard();
-  } else {
-    if (unsubSantri) unsubSantri();
-    if (unsubBerita) unsubBerita();
-    if (unsubPsb) unsubPsb();
-    loginContainer.classList.remove("hidden");
-    dashboardContainer.classList.add("hidden");
+function sanitizeImageUrl(url = "") {
+  const trimmed = String(url).trim();
+  if (!trimmed) return "";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.href;
+    }
+  } catch (_) {
+    return "";
   }
-});
+  return "";
+}
+
+// 1. Login & Logout Admin
+const loginSection = document.getElementById("login-section");
+const dashboardSection = document.getElementById("dashboard-section");
 
 document.getElementById("form-login").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = document.getElementById("login-email").value.trim();
-  const pass = document.getElementById("login-password").value;
+  const password = document.getElementById("login-password").value;
+  const errEl = document.getElementById("login-error");
+  errEl.textContent = "";
+
   try {
-    await signInWithEmailAndPassword(auth, email, pass);
+    await signInWithEmailAndPassword(auth, email, password);
   } catch (err) {
-    alert("Login gagal: periksa kembali email dan password admin.");
+    errEl.textContent = "Login gagal: " + err.message;
   }
 });
 
-document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
-
-document.getElementById("form-santri").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const nis = document.getElementById("santri-nis").value.trim().toUpperCase();
-  await setDoc(doc(db, "santri", nis), {
-    nama: document.getElementById("santri-nama").value.trim(),
-    juz: Number(document.getElementById("santri-juz").value),
-    surah: document.getElementById("santri-surah").value.trim(),
-    predikat: document.getElementById("santri-predikat").value,
-    diperbarui: serverTimestamp()
-  });
-  alert(`Data santri ${nis} tersimpan.`);
-  e.target.reset();
+document.getElementById("btn-logout").addEventListener("click", async () => {
+  await signOut(auth);
 });
 
-document.getElementById("form-setoran-harian").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const nis = document.getElementById("setoran-nis").value.trim().toUpperCase();
-  const santriSnap = await getDoc(doc(db, "santri", nis));
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    loginSection.classList.add("hidden");
+    dashboardSection.classList.remove("hidden");
+    muatDataAdmin();
+  } else {
+    loginSection.classList.remove("hidden");
+    dashboardSection.classList.add("hidden");
+  }
+});
 
-  if (!santriSnap.exists()) {
-    alert(`NIS ${nis} belum ada. Simpan data santri terlebih dahulu.`);
+// 2. Tambah Berita + Link Gambar
+document.getElementById("form-berita").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("btn-submit-berita");
+  const judul = document.getElementById("berita-judul").value.trim();
+  const rawUrl = document.getElementById("berita-gambar-url").value.trim();
+  const isi = document.getElementById("berita-isi").value.trim();
+  const gambarUrl = sanitizeImageUrl(rawUrl);
+
+  if (rawUrl && !gambarUrl) {
+    alert("Link gambar tidak valid. Gunakan URL yang diawali https:// atau http://");
     return;
   }
 
-  await addDoc(collection(db, "santri", nis, "riwayat_setoran"), {
-    jenis: document.getElementById("setoran-jenis").value,
-    materi: document.getElementById("setoran-materi").value.trim(),
-    nilai: document.getElementById("setoran-nilai").value,
-    catatan: document.getElementById("setoran-catatan").value.trim() || "-",
-    tanggal: serverTimestamp()
-  });
+  btn.disabled = true;
+  btn.textContent = "Mempublikasikan...";
 
-  alert(`Setoran harian ${santriSnap.data().nama} (${nis}) berhasil dicatat.`);
-  e.target.reset();
-});
-
-document.getElementById("form-berita").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  await addDoc(collection(db, "berita"), {
-    judul: document.getElementById("berita-judul").value.trim(),
-    isi: document.getElementById("berita-isi").value.trim(),
-    waktu: serverTimestamp()
-  });
-  alert("Berita berhasil dipublikasikan.");
-  e.target.reset();
-});
-
-async function hapusData(koleksi, id) {
-  if (confirm("Yakin ingin menghapus data ini?")) {
-    await deleteDoc(doc(db, koleksi, id));
+  try {
+    await addDoc(collection(db, "berita"), {
+      judul,
+      isi,
+      gambarUrl,
+      waktu: serverTimestamp()
+    });
+    alert("Berita berhasil dipublikasikan!");
+    e.target.reset();
+  } catch (err) {
+    alert("Gagal mempublikasikan berita: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Publikasikan Berita";
   }
-}
+});
 
-function muatDataDashboard() {
+// 3. Input & Update Data Santri + Setoran Harian
+document.getElementById("form-hafalan").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const nis = document.getElementById("santri-nis").value.trim().toUpperCase();
+  const nama = document.getElementById("santri-nama").value.trim();
+  const juz = Number(document.getElementById("santri-juz").value);
+  const surah = document.getElementById("santri-surah").value.trim();
+  const predikat = document.getElementById("santri-predikat").value;
+
+  const jenisSetoran = document.getElementById("setoran-jenis").value;
+  const materiSetoran = document.getElementById("setoran-materi").value.trim();
+  const nilaiSetoran = document.getElementById("setoran-nilai").value.trim();
+  const catatanSetoran = document.getElementById("setoran-catatan").value.trim();
+
+  try {
+    const santriRef = doc(db, "santri", nis);
+    const snap = await getDoc(santriRef);
+
+    const dataUtama = { nama, juz, surah, predikat, updateTerakhir: serverTimestamp() };
+    if (!snap.exists()) {
+      await setDoc(santriRef, dataUtama);
+    } else {
+      await setDoc(santriRef, dataUtama, { merge: true });
+    }
+
+    if (materiSetoran) {
+      await addDoc(collection(db, "santri", nis, "riwayat_setoran"), {
+        jenis: jenisSetoran,
+        materi: materiSetoran,
+        nilai: nilaiSetoran || "-",
+        catatan: catatanSetoran || "-",
+        tanggal: serverTimestamp()
+      });
+    }
+
+    alert(`Data ${nama} (${nis}) dan setoran berhasil disimpan secara realtime!`);
+    e.target.reset();
+  } catch (err) {
+    alert("Gagal menyimpan: " + err.message);
+  }
+});
+
+// 4. Muat Data Realtime (Santri, Pendaftar PSB, Berita & Komentar)
+let unsubSantri = null;
+let unsubPendaftar = null;
+let unsubBeritaAdmin = null;
+const unsubKomentarAdmin = new Map();
+
+function muatDataAdmin() {
   if (unsubSantri) unsubSantri();
-  if (unsubBerita) unsubBerita();
-  if (unsubPsb) unsubPsb();
+  if (unsubPendaftar) unsubPendaftar();
+  if (unsubBeritaAdmin) unsubBeritaAdmin();
+  unsubKomentarAdmin.forEach((fn) => fn());
+  unsubKomentarAdmin.clear();
 
-  unsubSantri = onSnapshot(collection(db, "santri"), (snap) => {
+  // Tabel Santri
+  unsubSantri = onSnapshot(collection(db, "santri"), (snapshot) => {
     const tbody = document.getElementById("tabel-santri");
     tbody.innerHTML = "";
-    snap.forEach((docSnap) => {
+    snapshot.forEach((docSnap) => {
       const s = docSnap.data();
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -130,45 +175,113 @@ function muatDataDashboard() {
         <td>${Number(s.juz || 0)} Juz</td>
         <td>${escapeHTML(s.surah)}</td>
         <td>${escapeHTML(s.predikat)}</td>
-        <td><button type="button" class="btn btn-danger btn-hapus-santri">Hapus</button></td>
+        <td><button type="button" class="btn-danger" data-hapus-santri="${escapeHTML(docSnap.id)}">Hapus</button></td>
       `;
-      tr.querySelector(".btn-hapus-santri").addEventListener("click", () => hapusData("santri", docSnap.id));
+      tr.querySelector("[data-hapus-santri]").addEventListener("click", async () => {
+        if (confirm(`Hapus data santri ${docSnap.id}?`)) {
+          await deleteDoc(doc(db, "santri", docSnap.id));
+        }
+      });
       tbody.appendChild(tr);
     });
   });
 
-  unsubBerita = onSnapshot(query(collection(db, "berita"), orderBy("waktu", "desc")), (snap) => {
-    const divBerita = document.getElementById("admin-list-berita");
-    divBerita.innerHTML = "";
-    snap.forEach((docSnap) => {
-      const b = docSnap.data();
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #eee;";
-      row.innerHTML = `
-        <span><strong>${escapeHTML(b.judul)}</strong></span>
-        <button type="button" class="btn btn-danger btn-hapus-berita">Hapus</button>
-      `;
-      row.querySelector(".btn-hapus-berita").addEventListener("click", () => hapusData("berita", docSnap.id));
-      divBerita.appendChild(row);
-    });
-  });
-
-  unsubPsb = onSnapshot(query(collection(db, "pendaftar"), orderBy("waktu", "desc")), (snap) => {
-    const tbody = document.getElementById("tabel-psb");
+  // Tabel Pendaftar PSB
+  const qPendaftar = query(collection(db, "pendaftar"), orderBy("waktu", "desc"));
+  unsubPendaftar = onSnapshot(qPendaftar, (snapshot) => {
+    const tbody = document.getElementById("tabel-pendaftar");
     tbody.innerHTML = "";
-    snap.forEach((docSnap) => {
+    snapshot.forEach((docSnap) => {
       const p = docSnap.data();
-      const waDigits = String(p.wa || "").replace(/\D/g, "").replace(/^0/, "62");
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${escapeHTML(p.nama)}</td>
         <td>${escapeHTML(p.asal)}</td>
         <td>${escapeHTML(p.program)}</td>
-        <td><a href="https://wa.me/${encodeURIComponent(waDigits)}" target="_blank" rel="noopener">${escapeHTML(p.wa)}</a></td>
-        <td><button type="button" class="btn btn-danger btn-hapus-psb">Hapus</button></td>
+        <td>${escapeHTML(p.wa)}</td>
+        <td><button type="button" class="btn-danger" data-hapus-pendaftar="${escapeHTML(docSnap.id)}">Hapus</button></td>
       `;
-      tr.querySelector(".btn-hapus-psb").addEventListener("click", () => hapusData("pendaftar", docSnap.id));
+      tr.querySelector("[data-hapus-pendaftar]").addEventListener("click", async () => {
+        if (confirm("Hapus data pendaftar ini?")) {
+          await deleteDoc(doc(db, "pendaftar", docSnap.id));
+        }
+      });
       tbody.appendChild(tr);
+    });
+  });
+
+  // Daftar Berita & Komentar di Admin
+  const qBerita = query(collection(db, "berita"), orderBy("waktu", "desc"));
+  unsubBeritaAdmin = onSnapshot(qBerita, (snapshot) => {
+    const listEl = document.getElementById("admin-list-berita");
+    listEl.innerHTML = "";
+    unsubKomentarAdmin.forEach((fn) => fn());
+    unsubKomentarAdmin.clear();
+
+    if (snapshot.empty) {
+      listEl.innerHTML = "<p>Belum ada berita yang dipublikasikan.</p>";
+      return;
+    }
+
+    snapshot.forEach((docSnap) => {
+      const beritaId = docSnap.id;
+      const b = docSnap.data();
+      const safeImg = sanitizeImageUrl(b.gambarUrl);
+
+      const item = document.createElement("div");
+      item.className = "admin-berita-item";
+      item.innerHTML = `
+        <div class="admin-berita-head">
+          <div>
+            <strong>${escapeHTML(b.judul)}</strong>
+            <p>${escapeHTML(b.isi)}</p>
+            ${safeImg ? `<img src="${escapeHTML(safeImg)}" alt="${escapeHTML(b.judul)}" class="admin-thumb-kecil">` : ""}
+          </div>
+          <button type="button" class="btn-danger" data-hapus-berita="${escapeHTML(beritaId)}">Hapus Berita</button>
+        </div>
+        <div class="admin-komentar-box">
+          <strong>Komentar pada Berita &amp; Gambar:</strong>
+          <ul class="admin-komentar-list" id="admin-komentar-${escapeHTML(beritaId)}">
+            <li>Memuat komentar...</li>
+          </ul>
+        </div>
+      `;
+
+      item.querySelector("[data-hapus-berita]").addEventListener("click", async () => {
+        if (confirm(`Hapus berita "${b.judul}"?`)) {
+          await deleteDoc(doc(db, "berita", beritaId));
+        }
+      });
+
+      listEl.appendChild(item);
+
+      const qKomen = query(collection(db, "berita", beritaId, "komentar"), orderBy("waktu", "desc"));
+      const unsubK = onSnapshot(qKomen, (komenSnap) => {
+        const ul = document.getElementById(`admin-komentar-${beritaId}`);
+        if (!ul) return;
+        ul.innerHTML = "";
+        if (komenSnap.empty) {
+          ul.innerHTML = "<li>Belum ada komentar.</li>";
+          return;
+        }
+        komenSnap.forEach((kDoc) => {
+          const k = kDoc.data();
+          const li = document.createElement("li");
+          li.className = "admin-komentar-row";
+          li.innerHTML = `
+            <span><strong>${escapeHTML(k.nama)}:</strong> ${escapeHTML(k.isi)}</span>
+            <button type="button" class="btn-danger btn-sm-hapus" data-hapus-komen="${escapeHTML(kDoc.id)}">Hapus</button>
+          `;
+          li.querySelector("[data-hapus-komen]").addEventListener("click", async () => {
+            if (confirm("Hapus komentar ini?")) {
+              await deleteDoc(doc(db, "berita", beritaId, "komentar", kDoc.id));
+            }
+          });
+          ul.appendChild(li);
+        });
+      });
+
+      unsubKomentarAdmin.set(beritaId, unsubK);
     });
   });
 }
