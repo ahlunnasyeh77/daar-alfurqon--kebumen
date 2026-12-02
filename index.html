@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PPTQ Daar Al-Furqon Kebumen | Pondok Pesantren Tahfidzul Qur'an</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="container nav-content">
+      <a href="#" class="logo">PPTQ Daar Al-Furqon</a>
+      <ul class="nav-links">
+        <li><a href="#profil">Profil</a></li>
+        <li><a href="#program">Program Tahfidz</a></li>
+        <li><a href="#cek-hafalan">Cek Hafalan</a></li>
+        <li><a href="#berita">Berita</a></li>
+        <li><a href="#psb" class="btn-nav">Daftar Santri</a></li>
+        <li><a href="admin.html" class="admin-link">Admin</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container hero-content">
+      <h1>Mencetak Generasi Penghafal Al-Qur'an yang Berakhlakul Karimah</h1>
+      <p>Pondok Pesantren Tahfidzul Qur'an Daar Al-Furqon Kebumen, Jawa Tengah. Pembinaan tahfidz terstruktur, tahsin tajwid, serta pembiasaan ibadah harian.</p>
+      <div class="hero-buttons">
+        <a href="#psb" class="btn btn-primary">Pendaftaran Santri Baru</a>
+        <a href="#cek-hafalan" class="btn btn-secondary">Pantau Hafalan Santri</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="profil" class="section">
+    <div class="container">
+      <h2 class="section-title">Tentang Daar Al-Furqon Kebumen</h2>
+      <p class="section-desc">Berlokasi di Kabupaten Kebumen, PPTQ Daar Al-Furqon berfokus pada pencapaian hafalan Al-Qur'an yang terjaga kualitasnya melalui ziyadah dan muraja'ah rutin.</p>
+
+      <div id="program" class="grid-3">
+        <div class="card">
+          <h3>Tahfidz Reguler 30 Juz</h3>
+          <p>Program hafalan 30 Juz dengan target setoran harian, muraja'ah rutin, dan pembinaan adab santri.</p>
+        </div>
+        <div class="card">
+          <h3>Tahfidz Takhassus</h3>
+          <p>Program intensif percepatan hafalan dan penguatan mutqin bagi santri yang fokus menyelesaikan target.</p>
+        </div>
+        <div class="card">
+          <h3>Tahsin &amp; Binadzor</h3>
+          <p>Pembenahan makharijul huruf, sifatul huruf, dan hukum tajwid sebagai fondasi sebelum hafalan baru.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cek-hafalan" class="section bg-light">
+    <div class="container">
+      <h2 class="section-title">Pantau Progress Hafalan Santri</h2>
+      <p class="section-desc">Masukkan Nomor Induk Santri (NIS) untuk melihat capaian juz dan rekap setoran harian secara realtime.</p>
+
+      <div class="search-box">
+        <input type="text" id="input-nis" placeholder="Contoh: DAF202601">
+        <button id="btn-cek-hafalan" class="btn btn-primary">Cek Hafalan</button>
+      </div>
+
+      <div id="hasil-hafalan" class="result-card hidden"></div>
+    </div>
+  </section>
+
+  <section id="berita" class="section">
+    <div class="container">
+      <h2 class="section-title">Kabar &amp; Pengumuman Pondok</h2>
+      <div id="list-berita" class="grid-3">
+        <p>Memuat informasi terbaru...</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="psb" class="section bg-light">
+    <div class="container">
+      <h2 class="section-title">Pendaftaran Santri Baru (PSB)</h2>
+      <form id="form-psb" class="form-card">
+        <div class="form-group">
+          <label for="psb-nama">Nama Lengkap Calon Santri</label>
+          <input type="text" id="psb-nama" required>
+        </div>
+        <div class="form-group">
+          <label for="psb-asal">Asal Daerah / Kabupaten</label>
+          <input type="text" id="psb-asal" placeholder="Contoh: Kebumen" required>
+        </div>
+        <div class="form-group">
+          <label for="psb-program">Pilihan Program</label>
+          <select id="psb-program" required>
+            <option value="Tahfidz Reguler 30 Juz">Tahfidz Reguler 30 Juz</option>
+            <option value="Tahfidz Takhassus">Tahfidz Takhassus</option>
+            <option value="Tahsin & Binadzor">Tahsin &amp; Binadzor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="psb-wa">Nomor WhatsApp Wali Santri</label>
+          <input type="tel" id="psb-wa" placeholder="0812xxxxxxxx" required>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Kirim Formulir Pendaftaran</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 Pondok Pesantren Tahfidzul Qur'an Daar Al-Furqon Kebumen, Jawa Tengah.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

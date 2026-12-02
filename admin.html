@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | PPTQ Daar Al-Furqon Kebumen</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-light">
+
+  <div id="login-container" class="login-wrapper">
+    <div class="form-card">
+      <h2>Login Pengurus / Ustadz</h2>
+      <p style="margin-bottom: 15px; color: var(--text-muted);">PPTQ Daar Al-Furqon Kebumen</p>
+      <form id="form-login">
+        <div class="form-group">
+          <label for="login-email">Email Admin</label>
+          <input type="email" id="login-email" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Masuk Dashboard</button>
+      </form>
+      <p style="margin-top: 15px;"><a href="index.html">&larr; Kembali ke Beranda</a></p>
+    </div>
+  </div>
+
+  <div id="dashboard-container" class="hidden">
+    <nav class="navbar">
+      <div class="container nav-content">
+        <span class="logo">Admin Daar Al-Furqon</span>
+        <button id="btn-logout" class="btn btn-secondary">Keluar</button>
+      </div>
+    </nav>
+
+    <div class="container section">
+      <div class="admin-panel">
+        <h3>Input / Update Data &amp; Capaian Juz Santri</h3>
+        <form id="form-santri" class="grid-form">
+          <input type="text" id="santri-nis" placeholder="NIS (Contoh: DAF202601)" required>
+          <input type="text" id="santri-nama" placeholder="Nama Santri" required>
+          <input type="number" id="santri-juz" placeholder="Total Juz (0-30)" min="0" max="30" required>
+          <input type="text" id="santri-surah" placeholder="Surah &amp; Ayat Terakhir" required>
+          <select id="santri-predikat">
+            <option value="Mutqin (Sangat Lancar)">Mutqin (Sangat Lancar)</option>
+            <option value="Jayyid Jiddan (Lancar)">Jayyid Jiddan (Lancar)</option>
+            <option value="Perlu Muraja'ah">Perlu Muraja'ah</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Simpan Santri</button>
+        </form>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>NIS</th>
+                <th>Nama Santri</th>
+                <th>Capaian</th>
+                <th>Surah Terakhir</th>
+                <th>Predikat</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-santri"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-panel">
+        <h3>Input Setoran Harian (Ziyadah &amp; Muraja'ah)</h3>
+        <form id="form-setoran-harian" class="grid-form">
+          <input type="text" id="setoran-nis" placeholder="NIS Santri (Contoh: DAF202601)" required>
+          <select id="setoran-jenis" required>
+            <option value="Ziyadah (Hafalan Baru)">Ziyadah (Hafalan Baru)</option>
+            <option value="Muraja'ah (Mengulang)">Muraja'ah (Mengulang)</option>
+          </select>
+          <input type="text" id="setoran-materi" placeholder="Surah &amp; Ayat (Misal: Al-Mulk 1-15)" required>
+          <select id="setoran-nilai" required>
+            <option value="Mumtaz (Sangat Lancar)">Mumtaz (Sangat Lancar)</option>
+            <option value="Jayyid Jiddan (Lancar)">Jayyid Jiddan (Lancar)</option>
+            <option value="Jayyid (Cukup Lancar)">Jayyid (Cukup Lancar)</option>
+            <option value="Ulangi Besok">Ulangi Besok</option>
+          </select>
+          <input type="text" id="setoran-catatan" placeholder="Catatan Ustadz (Opsional)">
+          <button type="submit" class="btn btn-primary">Catat Setoran</button>
+        </form>
+      </div>
+
+      <div class="admin-panel">
+        <h3>Tambah Berita / Pengumuman</h3>
+        <form id="form-berita">
+          <div class="form-group">
+            <input type="text" id="berita-judul" placeholder="Judul Pengumuman / Kegiatan" required>
+          </div>
+          <div class="form-group">
+            <textarea id="berita-isi" rows="3" placeholder="Isi ringkas berita..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Publikasikan Berita</button>
+        </form>
+        <div id="admin-list-berita" style="margin-top: 20px;"></div>
+      </div>
+
+      <div class="admin-panel">
+        <h3>Data Pendaftar Santri Baru (PSB)</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Calon Santri</th>
+                <th>Asal Daerah</th>
+                <th>Program</th>
+                <th>No. WhatsApp</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-psb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
