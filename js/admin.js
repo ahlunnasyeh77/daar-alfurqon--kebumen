@@ -40,7 +40,7 @@ function sanitizeImageUrl(url = "") {
   return "";
 }
 
-// 1. Login & Logout Admin
+// Login & Logout Admin
 const loginSection = document.getElementById("login-section");
 const dashboardSection = document.getElementById("dashboard-section");
 
@@ -73,7 +73,7 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
-// 2. Tambah Berita + Link Gambar
+// Tambah Berita + Link Gambar
 document.getElementById("form-berita").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = document.getElementById("btn-submit-berita");
@@ -107,7 +107,37 @@ document.getElementById("form-berita").addEventListener("submit", async (e) => {
   }
 });
 
-// 3. Input & Update Data Santri + Setoran Harian
+// Buat & Terbitkan Undangan Jadi
+document.getElementById("form-undangan-admin").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("btn-submit-undangan");
+  btn.disabled = true;
+  btn.textContent = "Menerbitkan...";
+
+  try {
+    await addDoc(collection(db, "undangan"), {
+      jenis: document.getElementById("undangan-jenis").value,
+      judul: document.getElementById("undangan-judul").value.trim(),
+      kepada: document.getElementById("undangan-kepada").value.trim(),
+      tanggal: document.getElementById("undangan-tanggal").value.trim(),
+      waktuAcara: document.getElementById("undangan-waktu").value.trim(),
+      tempat: document.getElementById("undangan-tempat").value.trim(),
+      pengirim: document.getElementById("undangan-pengirim").value.trim(),
+      catatan: document.getElementById("undangan-catatan").value.trim(),
+      waktu: serverTimestamp()
+    });
+    alert("Undangan berhasil diterbitkan ke halaman utama!");
+    e.target.reset();
+    document.getElementById("undangan-pengirim").value = "Pengurus PPTQ Daar Al-Furqon Kebumen";
+  } catch (err) {
+    alert("Gagal menerbitkan undangan: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Terbitkan Undangan ke Halaman Utama";
+  }
+});
+
+// Input & Update Santri + Setoran Harian
 document.getElementById("form-hafalan").addEventListener("submit", async (e) => {
   e.preventDefault();
   const nis = document.getElementById("santri-nis").value.trim().toUpperCase();
@@ -124,8 +154,8 @@ document.getElementById("form-hafalan").addEventListener("submit", async (e) => 
   try {
     const santriRef = doc(db, "santri", nis);
     const snap = await getDoc(santriRef);
-
     const dataUtama = { nama, juz, surah, predikat, updateTerakhir: serverTimestamp() };
+
     if (!snap.exists()) {
       await setDoc(santriRef, dataUtama);
     } else {
@@ -142,27 +172,28 @@ document.getElementById("form-hafalan").addEventListener("submit", async (e) => 
       });
     }
 
-    alert(`Data ${nama} (${nis}) dan setoran berhasil disimpan secara realtime!`);
+    alert(`Data ${nama} (${nis}) dan setoran berhasil disimpan!`);
     e.target.reset();
   } catch (err) {
     alert("Gagal menyimpan: " + err.message);
   }
 });
 
-// 4. Muat Data Realtime (Santri, Pendaftar PSB, Berita & Komentar)
+// Muat Data Realtime
 let unsubSantri = null;
 let unsubPendaftar = null;
 let unsubBeritaAdmin = null;
+let unsubUndanganAdmin = null;
 const unsubKomentarAdmin = new Map();
 
 function muatDataAdmin() {
   if (unsubSantri) unsubSantri();
   if (unsubPendaftar) unsubPendaftar();
   if (unsubBeritaAdmin) unsubBeritaAdmin();
+  if (unsubUndanganAdmin) unsubUndanganAdmin();
   unsubKomentarAdmin.forEach((fn) => fn());
   unsubKomentarAdmin.clear();
 
-  // Tabel Santri
   unsubSantri = onSnapshot(collection(db, "santri"), (snapshot) => {
     const tbody = document.getElementById("tabel-santri");
     tbody.innerHTML = "";
@@ -186,9 +217,7 @@ function muatDataAdmin() {
     });
   });
 
-  // Tabel Pendaftar PSB
-  const qPendaftar = query(collection(db, "pendaftar"), orderBy("waktu", "desc"));
-  unsubPendaftar = onSnapshot(qPendaftar, (snapshot) => {
+  unsubPendaftar = onSnapshot(query(collection(db, "pendaftar"), orderBy("waktu", "desc")), (snapshot) => {
     const tbody = document.getElementById("tabel-pendaftar");
     tbody.innerHTML = "";
     snapshot.forEach((docSnap) => {
@@ -210,9 +239,39 @@ function muatDataAdmin() {
     });
   });
 
-  // Daftar Berita & Komentar di Admin
-  const qBerita = query(collection(db, "berita"), orderBy("waktu", "desc"));
-  unsubBeritaAdmin = onSnapshot(qBerita, (snapshot) => {
+  unsubUndanganAdmin = onSnapshot(query(collection(db, "undangan"), orderBy("waktu", "desc")), (snapshot) => {
+    const listEl = document.getElementById("admin-list-undangan");
+    if (!listEl) return;
+    listEl.innerHTML = "";
+
+    if (snapshot.empty) {
+      listEl.innerHTML = "<p>Belum ada undangan yang diterbitkan.</p>";
+      return;
+    }
+
+    snapshot.forEach((docSnap) => {
+      const u = docSnap.data();
+      const item = document.createElement("div");
+      item.className = "admin-berita-item";
+      item.innerHTML = `
+        <div class="admin-berita-head">
+          <div>
+            <strong>${escapeHTML(u.judul)}</strong> <small>(${escapeHTML(u.jenis)})</small>
+            <p>Kepada: <strong>${escapeHTML(u.kepada)}</strong> &bull; ${escapeHTML(u.tanggal)} (${escapeHTML(u.waktuAcara)}) &bull; ${escapeHTML(u.tempat)}</p>
+          </div>
+          <button type="button" class="btn-danger" data-hapus-undangan="${escapeHTML(docSnap.id)}">Hapus</button>
+        </div>
+      `;
+      item.querySelector("[data-hapus-undangan]").addEventListener("click", async () => {
+        if (confirm(`Hapus undangan "${u.judul}"?`)) {
+          await deleteDoc(doc(db, "undangan", docSnap.id));
+        }
+      });
+      listEl.appendChild(item);
+    });
+  });
+
+  unsubBeritaAdmin = onSnapshot(query(collection(db, "berita"), orderBy("waktu", "desc")), (snapshot) => {
     const listEl = document.getElementById("admin-list-berita");
     listEl.innerHTML = "";
     unsubKomentarAdmin.forEach((fn) => fn());
