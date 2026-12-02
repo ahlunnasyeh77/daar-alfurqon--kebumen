@@ -3,88 +3,304 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Website resmi PPTQ Daar Al-Furqon Kebumen (Kutosari, Kebumen). Program tahfidz, pantau hafalan santri, berita pondok, pembuat undangan acara, dan pendaftaran santri baru.">
   <title>PPTQ Daar Al-Furqon Kebumen | Pondok Pesantren Tahfidzul Qur'an</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
+  <!-- Navbar -->
   <nav class="navbar">
     <div class="container nav-content">
-      <a href="#" class="logo">PPTQ Daar Al-Furqon</a>
-      <ul class="nav-links">
+      <a href="#" class="logo">
+        <img src="assets/logo-daar-alfurqon.png" alt="Logo PPTQ Daar Al-Furqon Kebumen" class="logo-img">
+        <span>
+          <strong>PPTQ Daar Al-Furqon</strong>
+          <small>Kutosari &bull; Kebumen</small>
+        </span>
+      </a>
+
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Buka menu navigasi" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-links" id="nav-links">
         <li><a href="#profil">Profil</a></li>
-        <li><a href="#program">Program Tahfidz</a></li>
+        <li><a href="#program">Program</a></li>
         <li><a href="#cek-hafalan">Cek Hafalan</a></li>
         <li><a href="#berita">Berita</a></li>
+        <li><a href="#buat-undangan">Undangan</a></li>
         <li><a href="#psb" class="btn-nav">Daftar Santri</a></li>
         <li><a href="admin.html" class="admin-link">Admin</a></li>
       </ul>
     </div>
   </nav>
 
+  <!-- Hero Section dengan Aksen Visual & Statistik -->
   <header class="hero">
-    <div class="container hero-content">
-      <h1>Mencetak Generasi Penghafal Al-Qur'an yang Berakhlakul Karimah</h1>
-      <p>Pondok Pesantren Tahfidzul Qur'an Daar Al-Furqon Kebumen, Jawa Tengah. Pembinaan tahfidz terstruktur, tahsin tajwid, serta pembiasaan ibadah harian.</p>
-      <div class="hero-buttons">
-        <a href="#psb" class="btn btn-primary">Pendaftaran Santri Baru</a>
-        <a href="#cek-hafalan" class="btn btn-secondary">Pantau Hafalan Santri</a>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="hero-arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+        <span class="hero-badge">Pondok Pesantren Tahfidzul Qur'an &bull; Kutosari, Kebumen</span>
+        <h1>Mencetak Generasi Qur'ani yang Mutqin &amp; Berakhlak Mulia</h1>
+        <p>Pembinaan tahfidz terstruktur, tahsin tajwid yang terjaga, serta lingkungan pesantren yang asri dan kondusif di Kabupaten Kebumen.</p>
+        <div class="hero-buttons">
+          <a href="#psb" class="btn btn-primary">Pendaftaran Santri Baru</a>
+          <a href="#buat-undangan" class="btn btn-gold">Buat Undangan Acara</a>
+          <a href="#cek-hafalan" class="btn btn-ghost">Pantau Hafalan</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-pill">
+            <strong>30 Juz</strong>
+            <span>Target Tahfidz Terarah</span>
+          </div>
+          <div class="stat-pill">
+            <strong>Harian</strong>
+            <span>Ziyadah &amp; Muraja'ah</span>
+          </div>
+          <div class="stat-pill">
+            <strong>Realtime</strong>
+            <span>Info &amp; Pantauan Wali</span>
+          </div>
+        </div>
       </div>
+
+      <aside class="hero-card-showcase">
+        <div class="hero-logo-box">
+          <img src="assets/logo-daar-alfurqon.png" alt="Lambang Pondok Pesantren Tahfidz Daar Al-Furqon">
+          <div>
+            <span class="highlight-label">Lembaga Tahfidz</span>
+            <h3>Daar Al-Furqon Kebumen</h3>
+          </div>
+        </div>
+        <ul class="highlight-list">
+          <li>
+            <strong>Halaqah Tahfidz &amp; Tahsin</strong>
+            <span>Bimbingan intensif menjaga kelancaran hafalan dan ketepatan makhraj tajwid.</span>
+          </li>
+          <li>
+            <strong>Adab &amp; Pembiasaan Ibadah</strong>
+            <span>Menanamkan kemandirian, kedisiplinan, dan akhlak islami dalam keseharian santri.</span>
+          </li>
+          <li>
+            <strong>Akses Informasi Terbuka</strong>
+            <span>Cek capaian santri lewat NIS, baca kabar pondok, dan susun undangan kegiatan.</span>
+          </li>
+        </ul>
+      </aside>
     </div>
   </header>
 
+  <!-- Profil & Yayasan -->
   <section id="profil" class="section">
     <div class="container">
-      <h2 class="section-title">Tentang Daar Al-Furqon Kebumen</h2>
-      <p class="section-desc">Berlokasi di Kabupaten Kebumen, PPTQ Daar Al-Furqon berfokus pada pencapaian hafalan Al-Qur'an yang terjaga kualitasnya melalui ziyadah dan muraja'ah rutin.</p>
+      <div class="section-header">
+        <span class="section-eyebrow">Profil &amp; Yayasan</span>
+        <h2 class="section-title">Tentang PPTQ Daar Al-Furqon Kebumen</h2>
+        <p class="section-desc">Berlokasi di Kutosari, Kabupaten Kebumen, PPTQ Daar Al-Furqon berkomitmen mendidik santri mencintai, menghafal, dan mengamalkan Al-Qur'an.</p>
+      </div>
+
+      <div class="yayasan-banner">
+        <img src="assets/logo-yayasan.png" alt="Logo Yayasan Bin Azeez Kebumen" class="yayasan-logo">
+        <div class="yayasan-text">
+          <span class="mini-label">Naungan Yayasan</span>
+          <h3>Yayasan Bin Azeez Kebumen</h3>
+          <p>Bersinergi menguatkan pendidikan Al-Qur'an, pembinaan karakter santri, dan pelayanan umat di Kebumen.</p>
+        </div>
+      </div>
 
       <div id="program" class="grid-3">
-        <div class="card">
+        <article class="card card-elevated">
+          <span class="card-tag">01 &bull; Tahfidz</span>
           <h3>Tahfidz Reguler 30 Juz</h3>
           <p>Program hafalan 30 Juz dengan target setoran harian, muraja'ah rutin, dan pembinaan adab santri.</p>
-        </div>
-        <div class="card">
+        </article>
+        <article class="card card-elevated">
+          <span class="card-tag">02 &bull; Intensif</span>
           <h3>Tahfidz Takhassus</h3>
-          <p>Program intensif percepatan hafalan dan penguatan mutqin bagi santri yang fokus menyelesaikan target.</p>
-        </div>
-        <div class="card">
+          <p>Program khusus percepatan hafalan dan penguatan mutqin bagi santri yang fokus menyelesaikan target hafalan.</p>
+        </article>
+        <article class="card card-elevated">
+          <span class="card-tag">03 &bull; Fondasi</span>
           <h3>Tahsin &amp; Binadzor</h3>
-          <p>Pembenahan makharijul huruf, sifatul huruf, dan hukum tajwid sebagai fondasi sebelum hafalan baru.</p>
-        </div>
+          <p>Pembenahan makharijul huruf, sifatul huruf, dan hukum tajwid sebelum melangkah ke hafalan baru.</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <section id="cek-hafalan" class="section bg-light">
+  <!-- Cek Hafalan Santri -->
+  <section id="cek-hafalan" class="section bg-soft">
     <div class="container">
-      <h2 class="section-title">Pantau Progress Hafalan Santri</h2>
-      <p class="section-desc">Masukkan Nomor Induk Santri (NIS) untuk melihat capaian juz dan rekap setoran harian secara realtime.</p>
+      <div class="section-header">
+        <span class="section-eyebrow">Portal Wali Santri</span>
+        <h2 class="section-title">Pantau Progress Hafalan Santri</h2>
+        <p class="section-desc">Masukkan Nomor Induk Santri (NIS) untuk melihat total juz, capaian terakhir, dan rekap setoran harian.</p>
+      </div>
 
       <div class="search-box">
-        <input type="text" id="input-nis" placeholder="Contoh: DAF202601">
-        <button id="btn-cek-hafalan" class="btn btn-primary">Cek Hafalan</button>
+        <input type="text" id="input-nis" placeholder="Masukkan NIS santri, contoh: DAF202601" autocomplete="off">
+        <button type="button" id="btn-cek-hafalan" class="btn btn-primary">Cek Hafalan</button>
       </div>
 
       <div id="hasil-hafalan" class="result-card hidden"></div>
     </div>
   </section>
 
+  <!-- Berita & Pengumuman -->
   <section id="berita" class="section">
     <div class="container">
-      <h2 class="section-title">Kabar &amp; Pengumuman Pondok</h2>
+      <div class="section-header">
+        <span class="section-eyebrow">Informasi Terkini</span>
+        <h2 class="section-title">Kabar &amp; Pengumuman Pondok</h2>
+        <p class="section-desc">Klik kartu berita untuk melihat gambar lebih jelas, membaca isi lengkap, dan berdiskusi di kolom komentar.</p>
+      </div>
+
       <div id="list-berita" class="grid-3">
-        <p>Memuat informasi terbaru...</p>
+        <div class="card"><p>Memuat informasi terbaru...</p></div>
       </div>
     </div>
   </section>
 
-  <section id="psb" class="section bg-light">
+  <!-- Pembuat Undangan Acara -->
+  <section id="buat-undangan" class="section bg-undangan">
     <div class="container">
-      <h2 class="section-title">Pendaftaran Santri Baru (PSB)</h2>
+      <div class="section-header">
+        <span class="section-eyebrow">Layanan Acara &amp; Silaturahmi</span>
+        <h2 class="section-title">Buat Undangan Acara</h2>
+        <p class="section-desc">Susun kartu undangan resmi pondok atau kegiatan keluarga/wali santri, lalu salin teks WhatsApp atau cetak/simpan sebagai PDF.</p>
+      </div>
+
+      <div class="undangan-layout">
+        <!-- Form Pengaturan Undangan -->
+        <form id="form-undangan" class="form-card undangan-form">
+          <h3>Detail Undangan</h3>
+
+          <div class="form-group">
+            <label for="undangan-jenis">Jenis Acara</label>
+            <select id="undangan-jenis">
+              <option value="Pengajian & Silaturahmi Wali Santri">Pengajian &amp; Silaturahmi Wali Santri</option>
+              <option value="Haul & Doa Bersama">Haul &amp; Doa Bersama</option>
+              <option value="Wisuda / Haflah Tahfidz">Wisuda / Haflah Tahfidz</option>
+              <option value="Tasyakuran & Walimatul Ursy / Khitan">Tasyakuran &amp; Walimatul Ursy / Khitan</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="undangan-judul">Judul Undangan</label>
+            <input type="text" id="undangan-judul" value="Undangan Pengajian & Silaturahmi Wali Santri" required>
+          </div>
+
+          <div class="form-group">
+            <label for="undangan-kepada">Kepada Yth. (Penerima / Tamu)</label>
+            <input type="text" id="undangan-kepada" value="Bapak/Ibu Wali Santri PPTQ Daar Al-Furqon" required>
+          </div>
+
+          <div class="grid-2-compact">
+            <div class="form-group">
+              <label for="undangan-tanggal">Hari &amp; Tanggal</label>
+              <input type="text" id="undangan-tanggal" value="Ahad, 20 Desember 2026" required>
+            </div>
+            <div class="form-group">
+              <label for="undangan-waktu">Waktu / Pukul</label>
+              <input type="text" id="undangan-waktu" value="08.00 WIB s.d. Selesai" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="undangan-tempat">Tempat / Lokasi</label>
+            <input type="text" id="undangan-tempat" value="Aula PPTQ Daar Al-Furqon, Kutosari, Kebumen" required>
+          </div>
+
+          <div class="form-group">
+            <label for="undangan-pengirim">Atas Nama / Penyelenggara</label>
+            <input type="text" id="undangan-pengirim" value="Pengurus PPTQ Daar Al-Furqon Kebumen" required>
+          </div>
+
+          <div class="form-group">
+            <label for="undangan-catatan">Catatan Tambahan</label>
+            <textarea id="undangan-catatan" rows="2">Mohon hadir tepat waktu serta membawa mushaf/alat tulis seperlunya.</textarea>
+          </div>
+
+          <div class="undangan-actions">
+            <button type="button" id="btn-salin-wa" class="btn btn-primary">Salin Teks WhatsApp</button>
+            <button type="button" id="btn-cetak-undangan" class="btn btn-secondary">Cetak / Simpan PDF</button>
+          </div>
+          <p id="status-undangan" class="status-feedback" aria-live="polite"></p>
+        </form>
+
+        <!-- Pratinjau Kartu Undangan -->
+        <div class="undangan-preview-wrap">
+          <article class="undangan-card" id="kartu-undangan-preview">
+            <div class="undangan-ornament">Assalamu'alaikum Warahmatullahi Wabarakatuh</div>
+            <div class="undangan-brand">
+              <img src="assets/logo-daar-alfurqon.png" alt="Logo PPTQ Daar Al-Furqon" class="undangan-logo">
+              <div>
+                <span class="undangan-jenis-badge" id="preview-jenis">Pengajian &amp; Silaturahmi Wali Santri</span>
+                <h3 id="preview-judul">Undangan Pengajian &amp; Silaturahmi Wali Santri</h3>
+              </div>
+            </div>
+
+            <p class="undangan-salam">
+              Dengan memohon rahmat dan ridha Allah SWT, kami mengundang kehadiran:
+            </p>
+            <div class="undangan-kepada" id="preview-kepada">Bapak/Ibu Wali Santri PPTQ Daar Al-Furqon</div>
+
+            <p class="undangan-isi">
+              Untuk berkenan hadir pada acara silaturahmi dan kebersamaan yang insyaAllah akan dilaksanakan pada:
+            </p>
+
+            <dl class="undangan-detail-list">
+              <div>
+                <dt>Hari / Tanggal</dt>
+                <dd id="preview-tanggal">Ahad, 20 Desember 2026</dd>
+              </div>
+              <div>
+                <dt>Waktu</dt>
+                <dd id="preview-waktu">08.00 WIB s.d. Selesai</dd>
+              </div>
+              <div>
+                <dt>Tempat</dt>
+                <dd id="preview-tempat">Aula PPTQ Daar Al-Furqon, Kutosari, Kebumen</dd>
+              </div>
+            </dl>
+
+            <p class="undangan-catatan" id="preview-catatan">
+              Mohon hadir tepat waktu serta membawa mushaf/alat tulis seperlunya.
+            </p>
+
+            <div class="undangan-penutup">
+              <span>Wassalamu'alaikum Warahmatullahi Wabarakatuh</span>
+              <strong id="preview-pengirim">Pengurus PPTQ Daar Al-Furqon Kebumen</strong>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PSB -->
+  <section id="psb" class="section bg-soft">
+    <div class="container psb-layout">
+      <div class="psb-info">
+        <span class="section-eyebrow">Penerimaan Santri Baru</span>
+        <h2>Bergabung Bersama Keluarga Besar Daar Al-Furqon</h2>
+        <p>Isi formulir pendaftaran untuk mendaftarkan calon santri. Tim pengurus akan menghubungi wali santri melalui WhatsApp.</p>
+        <div class="psb-note">
+          <strong>Lokasi Pondok:</strong> Kutosari, Kabupaten Kebumen, Jawa Tengah. Pastikan nomor WhatsApp aktif.
+        </div>
+      </div>
+
       <form id="form-psb" class="form-card">
+        <h3>Formulir Pendaftaran Santri Baru (PSB)</h3>
         <div class="form-group">
           <label for="psb-nama">Nama Lengkap Calon Santri</label>
-          <input type="text" id="psb-nama" required>
+          <input type="text" id="psb-nama" placeholder="Masukkan nama lengkap" required>
         </div>
         <div class="form-group">
           <label for="psb-asal">Asal Daerah / Kabupaten</label>
@@ -107,11 +323,157 @@
     </div>
   </section>
 
+  <!-- Footer -->
   <footer class="footer">
     <div class="container">
-      <p>&copy; 2026 Pondok Pesantren Tahfidzul Qur'an Daar Al-Furqon Kebumen, Jawa Tengah.</p>
+      <div class="footer-top">
+        <div class="footer-brand">
+          <img src="assets/logo-daar-alfurqon.png" alt="Logo PPTQ Daar Al-Furqon" class="footer-logo">
+          <div>
+            <strong>PPTQ Daar Al-Furqon Kebumen</strong>
+            <p>Kutosari, Kebumen, Jawa Tengah &bull; Naungan Yayasan Bin Azeez Kebumen</p>
+          </div>
+        </div>
+
+        <div class="social-links" aria-label="Media sosial pondok">
+          <a href="https://instagram.com/" target="_blank" rel="noopener" class="social-pill">Instagram</a>
+          <a href="https://youtube.com/" target="_blank" rel="noopener" class="social-pill">YouTube</a>
+          <a href="https://facebook.com/" target="_blank" rel="noopener" class="social-pill">Facebook</a>
+          <a href="https://wa.me/6281200000000" target="_blank" rel="noopener" class="social-pill">WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 PPTQ Daar Al-Furqon Kebumen. Seluruh hak cipta dilindungi.</p>
+      </div>
     </div>
   </footer>
+
+  <!-- Popup Detail Berita & Komentar Realtime -->
+  <div id="berita-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-berita-judul">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <span class="modal-badge">Pengumuman &amp; Galeri Berita</span>
+          <h3 id="modal-berita-judul">Judul Berita</h3>
+          <small id="modal-berita-waktu" class="modal-time"></small>
+        </div>
+        <button type="button" id="btn-tutup-modal" class="modal-close" aria-label="Tutup popup berita">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <img id="modal-berita-gambar" src="" alt="" class="modal-gambar hidden">
+        <p id="modal-berita-teks"></p>
+
+        <div class="komentar-section">
+          <h4>Komentar Gambar &amp; Berita (<span id="jumlah-komentar">0</span>)</h4>
+          <form id="form-komentar-berita" class="komentar-form">
+            <div class="form-group">
+              <label for="komentar-nama">Nama Anda</label>
+              <input type="text" id="komentar-nama" placeholder="Contoh: Wali Santri / Ustadz" maxlength="80" required>
+            </div>
+            <div class="form-group">
+              <label for="komentar-isi">Tulis Komentar</label>
+              <textarea id="komentar-isi" rows="2" placeholder="Tulis komentar terhadap gambar atau berita ini..." maxlength="600" required></textarea>
+            </div>
+            <button type="submit" id="btn-kirim-komentar" class="btn btn-primary">Kirim Komentar</button>
+          </form>
+
+          <div id="daftar-komentar-berita" class="komentar-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-tutup-modal-bawah" class="btn btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logika Pembuat Undangan -->
+  <script>
+    (function () {
+      const fields = {
+        jenis: { input: document.getElementById("undangan-jenis"), preview: document.getElementById("preview-jenis") },
+        judul: { input: document.getElementById("undangan-judul"), preview: document.getElementById("preview-judul") },
+        kepada: { input: document.getElementById("undangan-kepada"), preview: document.getElementById("preview-kepada") },
+        tanggal: { input: document.getElementById("undangan-tanggal"), preview: document.getElementById("preview-tanggal") },
+        waktu: { input: document.getElementById("undangan-waktu"), preview: document.getElementById("preview-waktu") },
+        tempat: { input: document.getElementById("undangan-tempat"), preview: document.getElementById("preview-tempat") },
+        pengirim: { input: document.getElementById("undangan-pengirim"), preview: document.getElementById("preview-pengirim") },
+        catatan: { input: document.getElementById("undangan-catatan"), preview: document.getElementById("preview-catatan") }
+      };
+
+      const statusEl = document.getElementById("status-undangan");
+
+      function sinkronkanUndangan() {
+        Object.values(fields).forEach(({ input, preview }) => {
+          if (!input || !preview) return;
+          const val = input.value.trim();
+          preview.textContent = val || "-";
+        });
+      }
+
+      Object.values(fields).forEach(({ input }) => {
+        input?.addEventListener("input", sinkronkanUndangan);
+        input?.addEventListener("change", sinkronkanUndangan);
+      });
+
+      function buatTeksWhatsApp() {
+        const j = fields.jenis.input.value.trim();
+        const jd = fields.judul.input.value.trim();
+        const kp = fields.kepada.input.value.trim();
+        const tg = fields.tanggal.input.value.trim();
+        const wk = fields.waktu.input.value.trim();
+        const tp = fields.tempat.input.value.trim();
+        const ct = fields.catatan.input.value.trim();
+        const pg = fields.pengirim.input.value.trim();
+
+        return [
+          "Assalamu'alaikum Warahmatullahi Wabarakatuh",
+          "",
+          `*${jd}*`,
+          `_${j}_`,
+          "",
+          `Kepada Yth.: *${kp}*`,
+          "",
+          "Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara untuk hadir pada:",
+          `- Hari/Tanggal: ${tg}`,
+          `- Waktu: ${wk}`,
+          `- Tempat: ${tp}`,
+          ct ? `\nCatatan: ${ct}` : "",
+          "",
+          "Atas perhatian dan kehadirannya kami ucapkan terima kasih.",
+          "",
+          "Wassalamu'alaikum Warahmatullahi Wabarakatuh",
+          `*${pg}*`
+        ].filter(Boolean).join("\n");
+      }
+
+      document.getElementById("btn-salin-wa")?.addEventListener("click", async () => {
+        const teks = buatTeksWhatsApp();
+        try {
+          await navigator.clipboard.writeText(teks);
+          statusEl.textContent = "Teks undangan berhasil disalin! Siap ditempel ke WhatsApp.";
+        } catch (_) {
+          const temp = document.createElement("textarea");
+          temp.value = teks;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand("copy");
+          document.body.removeChild(temp);
+          statusEl.textContent = "Teks undangan berhasil disalin!";
+        }
+      });
+
+      document.getElementById("btn-cetak-undangan")?.addEventListener("click", () => {
+        document.body.classList.add("printing-undangan");
+        window.print();
+        setTimeout(() => document.body.classList.remove("printing-undangan"), 400);
+      });
+
+      sinkronkanUndangan();
+    })();
+  </script>
 
   <script type="module" src="js/app.js"></script>
 </body>
