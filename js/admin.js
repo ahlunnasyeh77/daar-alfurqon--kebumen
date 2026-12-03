@@ -64,6 +64,85 @@ function ekstrakGambarBerita(berita = {}) {
   return list;
 }
 
+// Monitor Estimasi Kuota & Penanda Peringatan Limit
+const statistikKuota = {
+  santriCount: 0,
+  santriBytes: 0,
+  pendaftarCount: 0,
+  pendaftarBytes: 0,
+  undanganCount: 0,
+  undanganBytes: 0,
+  beritaCount: 0,
+  beritaBytes: 0
+};
+
+function hitungUkuranObjekBytes(obj) {
+  try {
+    return new Blob([JSON.stringify(obj)]).size + 64;
+  } catch (_) {
+    return JSON.stringify(obj).length + 64;
+  }
+}
+
+function perbaruiMonitorKuota() {
+  const alertEl = document.getElementById("alert-limit-kuota");
+  const storageTextEl = document.getElementById("quota-storage-text");
+  const storageBarEl = document.getElementById("quota-storage-bar");
+  const storageDetailEl = document.getElementById("quota-storage-detail");
+  const readTextEl = document.getElementById("quota-read-text");
+  const readBarEl = document.getElementById("quota-read-bar");
+  const readDetailEl = document.getElementById("quota-read-detail");
+
+  if (!alertEl || !storageTextEl) return;
+
+  const MAX_STORAGE_MB = 1024; // 1 GiB Spark Plan
+  const totalBytes =
+    statistikKuota.santriBytes +
+    statistikKuota.pendaftarBytes +
+    statistikKuota.undanganBytes +
+    statistikKuota.beritaBytes;
+
+  const usedMB = totalBytes / (1024 * 1024);
+  const storagePct = Math.min(100, (usedMB / MAX_STORAGE_MB) * 100);
+
+  storageTextEl.textContent = `${usedMB.toFixed(2)} MB / 1.024 MB (${storagePct.toFixed(1)}%)`;
+  storageBarEl.style.width = `${Math.max(storagePct, totalBytes > 0 ? 2 : 0)}%`;
+  storageDetailEl.textContent =
+    `Total ${statistikKuota.beritaCount} berita (termasuk foto), ${statistikKuota.santriCount} santri, ` +
+    `${statistikKuota.undanganCount} undangan, ${statistikKuota.pendaftarCount} pendaftar PSB.`;
+
+  const estReadPerVisit =
+    Math.min(statistikKuota.beritaCount, 12) + Math.min(statistikKuota.undanganCount, 12);
+  const maksKunjunganHarian = estReadPerVisit > 0 ? Math.floor(50000 / estReadPerVisit) : 50000;
+  const readLoadPct = Math.min(100, ((estReadPerVisit * 500) / 50000) * 100);
+
+  readTextEl.textContent = `${estReadPerVisit} read / buka beranda`;
+  readBarEl.style.width = `${Math.max(readLoadPct, estReadPerVisit > 0 ? 2 : 0)}%`;
+  readDetailEl.textContent =
+    estReadPerVisit > 0
+      ? `Kapasitas aman sekitar ${maksKunjunganHarian.toLocaleString("id-ID")} kali buka beranda per hari.`
+      : "Belum ada dokumen berita/undangan aktif di beranda.";
+
+  alertEl.classList.remove("aman", "waspada", "kritis");
+  storageBarEl.classList.remove("bar-waspada", "bar-kritis");
+
+  if (storagePct >= 90 || maksKunjunganHarian < 400) {
+    alertEl.classList.add("kritis");
+    storageBarEl.classList.add("bar-kritis");
+    alertEl.innerHTML =
+      "<strong>PERINGATAN KRITIS (&ge; 90%):</strong> Kapasitas hampir menyentuh batas gratis! Segera hapus berita lama yang memuat banyak foto agar input data baru tidak terblokir.";
+  } else if (storagePct >= 70 || maksKunjunganHarian < 800) {
+    alertEl.classList.add("waspada");
+    storageBarEl.classList.add("bar-waspada");
+    alertEl.innerHTML =
+      "<strong>PENANDA WASPADA (&ge; 70%):</strong> Pemakaian kuota mulai mendekati batas. Disarankan menghapus arsip berita atau undangan yang sudah lewat.";
+  } else {
+    alertEl.classList.add("aman");
+    alertEl.innerHTML =
+      "<strong>STATUS AMAN:</strong> Pemakaian masih jauh di bawah batas gratis Spark Plan ($0/bulan).";
+  }
+}
+
 // Kompres file gambar di browser menjadi JPEG Base64
 function kompresSatuGambarKeBase64(file, maxWidth = 640, quality = 0.65) {
   return new Promise((resolve, reject) => {
@@ -349,8 +428,10 @@ function muatDataAdmin() {
   unsubSantri = onSnapshot(collection(db, "santri"), (snapshot) => {
     const tbody = document.getElementById("tabel-santri");
     tbody.innerHTML = "";
+    let bytes = 0;
     snapshot.forEach((docSnap) => {
       const s = docSnap.data();
+      bytes += hitungUkuranObjekBytes(s);
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td><strong>${escapeHTML(docSnap.id)}</strong></td>
@@ -367,13 +448,18 @@ function muatDataAdmin() {
       });
       tbody.appendChild(tr);
     });
+    statistikKuota.santriCount = snapshot.size;
+    statistikKuota.santriBytes = bytes;
+    perbaruiMonitorKuota();
   });
 
   unsubPendaftar = onSnapshot(query(collection(db, "pendaftar"), orderBy("waktu", "desc")), (snapshot) => {
     const tbody = document.getElementById("tabel-pendaftar");
     tbody.innerHTML = "";
+    let bytes = 0;
     snapshot.forEach((docSnap) => {
       const p = docSnap.data();
+      bytes += hitungUkuranObjekBytes(p);
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td>${escapeHTML(p.nama)}</td>
@@ -389,6 +475,9 @@ function muatDataAdmin() {
       });
       tbody.appendChild(tr);
     });
+    statistikKuota.pendaftarCount = snapshot.size;
+    statistikKuota.pendaftarBytes = bytes;
+    perbaruiMonitorKuota();
   });
 
   unsubUndanganAdmin = onSnapshot(query(collection(db, "undangan"), orderBy("waktu", "desc")), (snapshot) => {
@@ -397,12 +486,17 @@ function muatDataAdmin() {
     listEl.innerHTML = "";
 
     if (snapshot.empty) {
+      statistikKuota.undanganCount = 0;
+      statistikKuota.undanganBytes = 0;
+      perbaruiMonitorKuota();
       listEl.innerHTML = "<p>Belum ada undangan yang diterbitkan.</p>";
       return;
     }
 
+    let bytes = 0;
     snapshot.forEach((docSnap) => {
       const u = docSnap.data();
+      bytes += hitungUkuranObjekBytes(u);
       const item = document.createElement("div");
       item.className = "admin-berita-item";
       item.innerHTML = `
@@ -421,6 +515,9 @@ function muatDataAdmin() {
       });
       listEl.appendChild(item);
     });
+    statistikKuota.undanganCount = snapshot.size;
+    statistikKuota.undanganBytes = bytes;
+    perbaruiMonitorKuota();
   });
 
   unsubBeritaAdmin = onSnapshot(query(collection(db, "berita"), orderBy("waktu", "desc")), (snapshot) => {
@@ -430,13 +527,18 @@ function muatDataAdmin() {
     unsubKomentarAdmin.clear();
 
     if (snapshot.empty) {
+      statistikKuota.beritaCount = 0;
+      statistikKuota.beritaBytes = 0;
+      perbaruiMonitorKuota();
       listEl.innerHTML = "<p>Belum ada berita yang dipublikasikan.</p>";
       return;
     }
 
+    let bytes = 0;
     snapshot.forEach((docSnap) => {
       const beritaId = docSnap.id;
       const b = docSnap.data();
+      bytes += hitungUkuranObjekBytes(b);
       const imgs = ekstrakGambarBerita(b);
 
       const thumbsHtml = imgs.length
@@ -498,5 +600,9 @@ function muatDataAdmin() {
 
       unsubKomentarAdmin.set(beritaId, unsubK);
     });
+
+    statistikKuota.beritaCount = snapshot.size;
+    statistikKuota.beritaBytes = bytes;
+    perbaruiMonitorKuota();
   });
 }
