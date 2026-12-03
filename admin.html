@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel | PPTQ Daar Al-Furqon Kebumen</title>
+  <title>Panel Admin | PPTQ Daar Al-Furqon Kebumen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -11,31 +11,39 @@
 </head>
 <body>
 
+  <!-- Form Login Admin -->
   <section id="login-section" class="login-wrapper">
-    <form id="form-login" class="form-card" style="max-width:400px; width:100%;">
-      <h2 style="color:var(--primary); margin-bottom:8px;">Login Pengurus / Admin</h2>
-      <p style="margin-bottom:20px; font-size:0.9rem; color:var(--text-muted);">PPTQ Daar Al-Furqon Kebumen</p>
+    <form id="form-login" class="form-card" style="max-width: 400px; width: 100%;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+        <img src="foto/logo-pondok.png" alt="Logo PPTQ Daar Al-Furqon" style="width:44px; height:44px; object-fit:contain;">
+        <div>
+          <h2 style="margin:0; font-size:1.25rem; color:var(--primary-dark);">Login Admin Pondok</h2>
+          <small style="color:var(--text-muted);">PPTQ Daar Al-Furqon Kebumen</small>
+        </div>
+      </div>
+
       <div class="form-group">
         <label for="login-email">Email Admin</label>
-        <input type="email" id="login-email" placeholder="admin@daaralfurqon.id" required>
+        <input type="email" id="login-email" required>
       </div>
       <div class="form-group">
         <label for="login-password">Password</label>
-        <input type="password" id="login-password" placeholder="Masukkan password" required>
+        <input type="password" id="login-password" required>
       </div>
-      <button type="submit" class="btn btn-primary full-width">Masuk</button>
-      <p id="login-error" style="color:#dc2626; margin-top:12px; font-size:0.85rem;"></p>
-      <div style="margin-top:16px; text-align:center;">
-        <a href="index.html" style="font-size:0.88rem; color:var(--primary); text-decoration:none;">&larr; Kembali ke Beranda</a>
-      </div>
+      <button type="submit" class="btn btn-primary full-width">Masuk Dashboard</button>
+      <p id="login-error" style="color:#dc2626; margin-top:10px; font-size:0.88rem;"></p>
+      <p style="margin-top:16px; text-align:center;">
+        <a href="index.html" style="color:var(--primary); font-weight:600; text-decoration:none;">&larr; Kembali ke Beranda</a>
+      </p>
     </form>
   </section>
 
+  <!-- Dashboard Admin -->
   <section id="dashboard-section" class="hidden">
     <nav class="navbar">
       <div class="container nav-content">
         <a href="index.html" class="logo">
-          <img src="foto/logo-pondok.png" alt="Logo PPTQ Daar Al-Furqon Kebumen" class="logo-img">
+          <img src="foto/logo-pondok.png" alt="Logo PPTQ Daar Al-Furqon" class="logo-img">
           <span>
             <strong>Dashboard Admin</strong>
             <small>PPTQ Daar Al-Furqon Kebumen</small>
@@ -50,129 +58,160 @@
 
     <div class="container" style="padding-top:32px; padding-bottom:60px;">
 
-      <!-- Input & Update Santri + Setoran Harian -->
+      <!-- Penanda Pemakaian Kuota & Peringatan Limit -->
+      <div class="admin-panel" id="panel-kuota-firebase">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 style="margin:0;">Monitor Estimasi Kuota Gratis (Spark Plan)</h3>
+          <a href="https://console.firebase.google.com/project/daar-alfurqon-kebumen/usage" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size:0.82rem; padding:7px 12px;">Cek Kuota Resmi Firebase &nearr;</a>
+        </div>
+
+        <div id="alert-limit-kuota" class="quota-alert aman">
+          Memeriksa kapasitas data...
+        </div>
+
+        <div class="quota-grid">
+          <div class="quota-box">
+            <div class="quota-head">
+              <span>Estimasi Penyimpanan Data (Batas 1.024 MB)</span>
+              <strong id="quota-storage-text">0 MB / 1.024 MB (0%)</strong>
+            </div>
+            <div class="quota-bar-bg">
+              <div id="quota-storage-bar" class="quota-bar-fill" style="width:0%"></div>
+            </div>
+            <small id="quota-storage-detail" style="color:var(--text-muted); display:block; margin-top:6px;">Menghitung dokumen...</small>
+          </div>
+
+          <div class="quota-box">
+            <div class="quota-head">
+              <span>Estimasi Read per Kunjungan Beranda (Batas 50.000/hari)</span>
+              <strong id="quota-read-text">0 read / kunjungan</strong>
+            </div>
+            <div class="quota-bar-bg">
+              <div id="quota-read-bar" class="quota-bar-fill" style="width:0%"></div>
+            </div>
+            <small id="quota-read-detail" style="color:var(--text-muted); display:block; margin-top:6px;">Menghitung estimasi kunjungan harian...</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Input / Update Data Santri & Setoran Harian -->
       <div class="admin-panel">
-        <h3>Input / Update Data Santri &amp; Setoran Harian</h3>
+        <h3>Input / Update Hafalan &amp; Setoran Santri</h3>
         <form id="form-hafalan">
           <div class="grid-form">
             <input type="text" id="santri-nis" placeholder="NIS (contoh: DAF202601)" required>
             <input type="text" id="santri-nama" placeholder="Nama Lengkap Santri" required>
-            <input type="number" id="santri-juz" placeholder="Total Juz (0-30)" min="0" max="30" required>
-            <input type="text" id="santri-surah" placeholder="Capaian Terakhir" required>
-            <select id="santri-predikat" required>
+            <input type="number" id="santri-juz" placeholder="Total Juz (0 - 30)" min="0" max="30" required>
+            <input type="text" id="santri-surah" placeholder="Capaian Terakhir (contoh: Al-Mulk ayat 15)" required>
+            <select id="santri-predikat">
               <option value="Mumtaz (Istimewa)">Mumtaz (Istimewa)</option>
               <option value="Jayyid Jiddan (Sangat Baik)">Jayyid Jiddan (Sangat Baik)</option>
               <option value="Jayyid (Baik)">Jayyid (Baik)</option>
               <option value="Perlu Pembinaan">Perlu Pembinaan</option>
             </select>
           </div>
-          <div class="grid-form">
+
+          <div class="grid-form" style="margin-top:10px;">
             <select id="setoran-jenis">
-              <option value="Ziyadah (Hafalan Baru)">Ziyadah (Hafalan Baru)</option>
-              <option value="Muraja'ah (Mengulang)">Muraja'ah (Mengulang)</option>
+              <option value="Ziyadah">Ziyadah (Hafalan Baru)</option>
+              <option value="Muraja'ah">Muraja'ah (Mengulang)</option>
+              <option value="Tahsin">Tahsin (Perbaikan Bacaan)</option>
             </select>
-            <input type="text" id="setoran-materi" placeholder="Materi setoran (opsional)">
-            <input type="text" id="setoran-nilai" placeholder="Nilai (opsional)">
-            <input type="text" id="setoran-catatan" placeholder="Catatan (opsional)">
+            <input type="text" id="setoran-materi" placeholder="Materi Setoran Hari Ini (opsional, contoh: Juz 29 hal. 582)">
+            <input type="text" id="setoran-nilai" placeholder="Nilai (contoh: A / 92)">
+            <input type="text" id="setoran-catatan" placeholder="Catatan Ustadz/Ustadzah">
           </div>
-          <button type="submit" class="btn btn-primary">Simpan Data &amp; Setoran</button>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:10px;">Simpan Data &amp; Setoran</button>
         </form>
 
-        <h4 style="margin:24px 0 12px; color:var(--primary);">Daftar Santri Terdaftar</h4>
-        <div class="table-responsive">
+        <div class="table-responsive" style="margin-top:20px;">
           <table>
-            <thead><tr><th>NIS</th><th>Nama</th><th>Juz</th><th>Capaian</th><th>Predikat</th><th>Aksi</th></tr></thead>
+            <thead>
+              <tr>
+                <th>NIS</th>
+                <th>Nama</th>
+                <th>Juz</th>
+                <th>Capaian Terakhir</th>
+                <th>Predikat</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
             <tbody id="tabel-santri"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Tambah Berita + Multi Upload Gambar + Moderasi Komentar -->
+      <!-- 2. Publikasi Berita & Galeri Multi-Foto -->
       <div class="admin-panel">
-        <h3>Tambah Berita &amp; Upload Gambar (Bisa Lebih dari 1 Foto)</h3>
+        <h3>Publikasi Berita / Pengumuman Pondok</h3>
         <form id="form-berita">
           <div class="form-group">
-            <label for="berita-judul">Judul Pengumuman / Kegiatan</label>
-            <input type="text" id="berita-judul" placeholder="Judul Pengumuman / Kegiatan" required>
+            <label for="berita-judul">Judul Berita</label>
+            <input type="text" id="berita-judul" placeholder="Judul berita atau pengumuman" required>
           </div>
           <div class="form-group">
-            <label for="berita-gambar-file">Pilih 1 atau Beberapa Foto sekaligus (Maks. 4 foto, otomatis dikompres)</label>
-            <input type="file" id="berita-gambar-file" accept="image/jpeg,image/jpg,image/png,image/webp" multiple>
-            <small id="status-kompres-gambar" class="status-feedback"></small>
+            <label for="berita-isi">Isi Berita</label>
+            <textarea id="berita-isi" rows="4" placeholder="Tulis isi pengumuman atau berita..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="berita-gambar-file">Upload Foto Berita (Opsional, Maksimal 4 Foto)</label>
+            <input type="file" id="berita-gambar-file" accept="image/jpeg,image/png,image/webp" multiple>
+            <small id="status-kompres-gambar" style="color:var(--text-muted); display:block; margin-top:6px;"></small>
             <div id="preview-gambar-berita-list" class="admin-preview-grid"></div>
-          </div>
-          <div class="form-group">
-            <label for="berita-isi">Isi Berita / Pengumuman</label>
-            <textarea id="berita-isi" rows="4" placeholder="Isi lengkap berita atau pengumuman..." required></textarea>
           </div>
           <button type="submit" id="btn-submit-berita" class="btn btn-primary">Publikasikan Berita</button>
         </form>
+
         <div id="admin-list-berita" class="admin-berita-list"></div>
       </div>
 
-      <!-- Buat & Publikasikan Undangan Jadi -->
+      <!-- 3. Buat & Terbitkan Undangan Resmi -->
       <div class="admin-panel">
-        <h3>Buat &amp; Publikasikan Undangan Jadi</h3>
+        <h3>Buat &amp; Terbitkan Undangan Resmi</h3>
         <form id="form-undangan-admin">
           <div class="grid-form">
-            <div class="form-group">
-              <label for="undangan-jenis">Jenis Acara</label>
-              <select id="undangan-jenis">
-                <option value="Pengajian & Silaturahmi Wali Santri">Pengajian &amp; Silaturahmi Wali Santri</option>
-                <option value="Haul & Doa Bersama">Haul &amp; Doa Bersama</option>
-                <option value="Wisuda / Haflah Tahfidz">Wisuda / Haflah Tahfidz</option>
-                <option value="Tasyakuran & Walimatul Ursy / Khitan">Tasyakuran &amp; Walimatul Ursy / Khitan</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="undangan-judul">Judul Undangan</label>
-              <input type="text" id="undangan-judul" placeholder="Contoh: Undangan Haul & Pengajian Umum" required>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="undangan-kepada">Kepada Yth. (Penerima / Tamu)</label>
-            <input type="text" id="undangan-kepada" placeholder="Contoh: Bapak/Ibu Wali Santri PPTQ Daar Al-Furqon" required>
+            <select id="undangan-jenis">
+              <option value="Undangan Resmi">Undangan Resmi</option>
+              <option value="Haflah / Wisuda Tahfidz">Haflah / Wisuda Tahfidz</option>
+              <option value="Rapat Wali Santri">Rapat Wali Santri</option>
+              <option value="Kajian / Pengajian Umum">Kajian / Pengajian Umum</option>
+            </select>
+            <input type="text" id="undangan-judul" placeholder="Judul Acara / Undangan" required>
+            <input type="text" id="undangan-kepada" placeholder="Kepada Yth. (contoh: Wali Santri Kelas Tahfidz)" required>
           </div>
 
           <div class="grid-form">
-            <div class="form-group">
-              <label for="undangan-tanggal">Hari &amp; Tanggal</label>
-              <input type="text" id="undangan-tanggal" placeholder="Contoh: Ahad, 20 Desember 2026" required>
-            </div>
-            <div class="form-group">
-              <label for="undangan-waktu">Waktu / Pukul</label>
-              <input type="text" id="undangan-waktu" placeholder="Contoh: 08.00 WIB s.d. Selesai" required>
-            </div>
+            <input type="text" id="undangan-tanggal" placeholder="Hari / Tanggal (contoh: Ahad, 20 Desember 2026)" required>
+            <input type="text" id="undangan-waktu" placeholder="Waktu (contoh: 08.00 WIB - Selesai)" required>
+            <input type="text" id="undangan-tempat" placeholder="Tempat (contoh: Aula PPTQ Daar Al-Furqon)" required>
           </div>
 
           <div class="grid-form">
-            <div class="form-group">
-              <label for="undangan-tempat">Tempat / Lokasi</label>
-              <input type="text" id="undangan-tempat" placeholder="Aula PPTQ Daar Al-Furqon, Kutosari, Kebumen" required>
-            </div>
-            <div class="form-group">
-              <label for="undangan-pengirim">Atas Nama / Penyelenggara</label>
-              <input type="text" id="undangan-pengirim" value="Pengurus PPTQ Daar Al-Furqon Kebumen" required>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="undangan-catatan">Catatan Tambahan (Opsional)</label>
-            <textarea id="undangan-catatan" rows="2" placeholder="Contoh: Mohon hadir tepat waktu serta membawa mushaf."></textarea>
+            <input type="text" id="undangan-pengirim" value="Pengurus PPTQ Daar Al-Furqon Kebumen" placeholder="Pengirim / Penandatangan" required>
+            <input type="text" id="undangan-catatan" placeholder="Catatan tambahan (dresscode, konfirmasi kehadiran, dll.)">
           </div>
 
           <button type="submit" id="btn-submit-undangan" class="btn btn-primary">Terbitkan Undangan ke Halaman Utama</button>
         </form>
+
         <div id="admin-list-undangan" class="admin-berita-list"></div>
       </div>
 
-      <!-- Data Pendaftar PSB -->
+      <!-- 4. Data Pendaftar Santri Baru (PSB) -->
       <div class="admin-panel">
         <h3>Data Pendaftar Santri Baru (PSB)</h3>
         <div class="table-responsive">
           <table>
-            <thead><tr><th>Nama</th><th>Asal Daerah</th><th>Program</th><th>No. WhatsApp</th><th>Aksi</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Asal</th>
+                <th>Program</th>
+                <th>No. WA</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
             <tbody id="tabel-pendaftar"></tbody>
           </table>
         </div>
